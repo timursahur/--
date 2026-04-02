@@ -1,0 +1,141 @@
+// Инициализация переменных
+let tasks = [];
+
+const themeToggle = document.getElementById('theme-toggle');
+
+// Проверка сохраненной темы
+const storedTheme = localStorage.getItem('theme');
+if (storedTheme === 'dark') {
+  document.body.classList.add('dark-theme');
+  themeToggle.checked = true;
+}
+
+// Обработчик переключения темы
+themeToggle.addEventListener('change', () => {
+  if (themeToggle.checked) {
+    document.body.classList.add('dark-theme');
+    localStorage.setItem('theme', 'dark');
+  } else {
+    document.body.classList.remove('dark-theme');
+    localStorage.setItem('theme', 'light');
+  }
+});
+
+// Функция добавления задачи
+function addTask() {
+  const taskText = document.getElementById('task-input').value.trim();
+  const deadlineValue = document.getElementById('deadline-input').value;
+  if (taskText === '') return;
+
+  const deadline = deadlineValue ? new Date(deadlineValue) : null;
+  const task = {
+    id: Date.now(),
+    text: taskText,
+    completed: false,
+    deadline: deadline,
+  };
+  tasks.push(task);
+  renderTasks();
+  document.getElementById('task-input').value = '';
+  document.getElementById('deadline-input').value = '';
+}
+
+// Функция отображения задач
+function renderTasks() {
+  const list = document.getElementById('task-list');
+  list.innerHTML = '';
+
+  // Обновление статистики
+  updateStatistics();
+
+  // Обновление поиска
+  const searchQuery = document.getElementById('search-input').value.toLowerCase();
+
+  tasks.forEach(task => {
+    if (task.text.toLowerCase().includes(searchQuery)) {
+      const li = document.createElement('li');
+      li.draggable = true;
+      li.dataset.id = task.id;
+      li.style.padding = '5px';
+      li.style.border = '1px solid #ccc';
+      li.style.marginBottom = '5px';
+
+      // Подсветка просроченных задач
+      if (task.deadline && new Date() > task.deadline && !task.completed) {
+        li.style.backgroundColor = '#f8d7da'; // красный оттенок
+      }
+
+      // Текст задачи
+      li.innerHTML = `
+        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleComplete(${task.id})" />
+        <span style="${task.completed ? 'text-decoration: line-through;' : ''}">${task.text}</span>
+        ${task.deadline ? `<small>Дедлайн: ${task.deadline.toLocaleDateString()}</small>` : ''}
+        <button onclick="deleteTask(${task.id})">Удалить</button>
+      `;
+
+      // Обработчики drag & drop
+      li.addEventListener('dragstart', dragStart);
+      li.addEventListener('dragover', dragOver);
+      li.addEventListener('drop', drop);
+
+      list.appendChild(li);
+    }
+  });
+}
+
+// Обновление статистики
+function updateStatistics() {
+  const total = tasks.length;
+  const completed = tasks.filter(t => t.completed).length;
+  const active = total - completed;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('completed-count').textContent = completed;
+  document.getElementById('active-count').textContent = active;
+}
+
+// Переключение статуса выполнения
+function toggleComplete(id) {
+  const task = tasks.find(t => t.id === id);
+  if (task) {
+    task.completed = !task.completed;
+    renderTasks();
+  }
+}
+
+// Удаление задачи
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  renderTasks();
+}
+
+// Поиск по задачам (live search)
+document.getElementById('search-input').addEventListener('input', () => {
+  renderTasks();
+});
+
+// Drag & Drop
+let dragSrcEl = null;
+
+function dragStart(e) {
+  dragSrcEl = e.currentTarget;
+}
+
+function dragOver(e) {
+  e.preventDefault();
+}
+
+function drop(e) {
+  e.preventDefault();
+  if (dragSrcEl !== e.currentTarget) {
+    const srcId = Number(dragSrcEl.dataset.id);
+    const targetId = Number(e.currentTarget.dataset.id);
+    const srcIndex = tasks.findIndex(t => t.id === srcId);
+    const targetIndex = tasks.findIndex(t => t.id === targetId);
+    // поменять местами
+    tasks.splice(targetIndex, 0, tasks.splice(srcIndex, 1)[0]);
+    renderTasks();
+  }
+}
+
+// Начальная отрисовка
+renderTasks();
