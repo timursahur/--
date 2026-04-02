@@ -1,0 +1,27 @@
+<h1>Мои задачи</h1>
+
+<!-- Переключатель темы -->
+<label>
+  <input type="checkbox" id="theme-toggle" />
+  Темная тема
+</label>
+
+<!-- Поле поиска -->
+<input type="text" id="search-input" placeholder="Поиск по задачам" />
+
+<!-- Поле для добавления задачи -->
+<div>
+  <input type="text" id="task-input" placeholder="Добавить задачу" />
+  <input type="date" id="deadline-input" />
+  <button onclick="addTask()">Добавить</button>
+</div>
+
+<!-- Список задач -->
+<ul id="task-list"></ul>
+
+<!-- Статистика -->
+<div>
+  <p>Всего задач: <span id="total-count">0</span></p>
+  <p>Выполнено: <span id="completed-count">0</span></p>
+  <p>Активных: <span id="active-count">0</span></p>
+</div>
