@@ -1,0 +1,15 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+}
+.dark-theme {
+  background-color: #222;
+  color: #eee;
+}
+button {
+  margin-left: 10px;
+}
+li {
+  list-style: none;
+}
+</style>
